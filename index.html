@@ -264,7 +264,7 @@
       <div class="badge">Swedish IT &amp; Consulting CV Prep</div>
       <h1>Let's upgrade your CV for Sweden</h1>
       <p class="subtitle">
-        Tap the options that fit and add rough estimates where you remember — skip anything you're unsure about. Your draft saves locally on this device. When done, tap <strong>Submit Answers</strong> and it will be emailed automatically!
+        Tap the options that fit and add rough estimates where you remember — skip anything you're unsure about. Your draft saves locally on this device. When done, tap <strong>Submit Answers</strong> to email the summary automatically (via Web3Forms — no sensitive IDs needed).
       </p>
       <div class="progress-wrap">
         <div class="progress-meta">
@@ -480,6 +480,8 @@
         </div>
       </section>
 
+      <input type="checkbox" id="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" />
+
       <div class="submit-bar">
         <button type="button" id="finish-btn" class="btn btn-primary">
           <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -491,8 +493,8 @@
     </form>
 
     <section id="result-card" class="card result-card">
-      <h3 id="result-title">Sent!</h3>
-      <p id="result-desc">Your answers have been emailed automatically. You can also copy or share a copy below if needed.</p>
+      <h3 id="result-title"></h3>
+      <p id="result-desc"></p>
 
       <div class="btn-row">
         <button type="button" id="share-btn" class="btn btn-secondary">Share Copy</button>
@@ -518,6 +520,8 @@
     const CHIP_GROUPS = ['pool_size', 'sweden_exp', 'tools', 'target_roles'];
 
     let isSubmitting = false;
+    let activeSubmitController = null;
+    let submitSeq = 0;
     let isSharing = false;
     let copyResetTimer = null;
 
@@ -691,6 +695,7 @@
     async function submitToEmail(text) {
       if (isSubmitting) return;
       isSubmitting = true;
+      const seq = ++submitSeq;
 
       const btn = document.getElementById('finish-btn');
       const label = document.getElementById('finish-label');
@@ -700,15 +705,18 @@
 
       btn.disabled = true;
       label.textContent = 'Sending...';
+      card.classList.remove('visible', 'is-error');
       document.getElementById('summary-box').textContent = text;
-      card.classList.remove('is-error');
 
       const controller = new AbortController();
+      activeSubmitController = controller;
       const timeoutId = setTimeout(() => controller.abort(), 15000);
 
       try {
         const res = await fetch(WEB3FORMS_ENDPOINT, {
           method: 'POST',
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
@@ -717,37 +725,40 @@
             access_key: WEB3FORMS_ACCESS_KEY,
             subject: 'Swedish CV Builder — Submitted Answers',
             from_name: 'Swedish CV Builder',
-            botcheck: false,
-            message: text,
+            botcheck: document.getElementById('botcheck').checked,
+            message: text.slice(0, 12000),
           }),
           signal: controller.signal,
         });
-        let payload = null;
-        try { payload = await res.json(); } catch (_) {}
-
-        if (!res.ok || !payload || !payload.success) {
-          throw new Error('Submission rejected');
-        }
+        if (!res.ok) throw new Error('HTTP error');
+        const payload = await res.json();
+        if (payload?.success !== true) throw new Error('Submission rejected');
+        if (seq !== submitSeq) return;
 
         title.textContent = 'Thank you — answers sent!';
         desc.textContent = 'Your answers were emailed automatically. You can edit and submit again anytime, or use the backup Copy/Share buttons below.';
         label.textContent = 'Update & Submit Again';
+        card.classList.add('visible');
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (_) {
-        card.classList.add('is-error');
+        if (seq !== submitSeq) return;
+        card.classList.add('visible', 'is-error');
         title.textContent = 'Could not send automatically';
         desc.textContent = 'Please check your connection and tap Submit again, or tap Copy Answers / Share Copy below to send it via Telegram.';
         label.textContent = 'Try Submitting Again';
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } finally {
         clearTimeout(timeoutId);
-        btn.disabled = false;
-        isSubmitting = false;
-        card.classList.add('visible');
-        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (seq === submitSeq) {
+          activeSubmitController = null;
+          btn.disabled = false;
+          isSubmitting = false;
+        }
       }
     }
 
-    document.getElementById('finish-btn').addEventListener('click', async () => {
-      await submitToEmail(formatAnswers(collectData()));
+    document.getElementById('finish-btn').addEventListener('click', () => {
+      submitToEmail(formatAnswers(collectData()));
     });
 
     document.getElementById('share-btn').addEventListener('click', async () => {
@@ -769,6 +780,13 @@
 
     document.getElementById('reset-btn').addEventListener('click', () => {
       if (!window.confirm('Clear all your answers on this page?')) return;
+      submitSeq++;
+      if (activeSubmitController) {
+        activeSubmitController.abort();
+        activeSubmitController = null;
+      }
+      isSubmitting = false;
+      document.getElementById('finish-btn').disabled = false;
       try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
       document.getElementById('cv-form').reset();
       CHIP_GROUPS.forEach(g => setChips(g, DEFAULT_CHIPS[g]));
