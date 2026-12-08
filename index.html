@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'none'; connect-src https://api.web3forms.com; form-action 'none'; base-uri 'none';" />
   <title>Swedish CV Builder — Quick Questions</title>
   <style>
     :root {
@@ -201,17 +201,23 @@
     @media (min-width: 520px) {
       .btn-row { grid-template-columns: 1fr 1fr; }
     }
+    .btn:disabled { opacity: 0.65; cursor: wait; }
     .result-card {
       display: none;
       border-color: var(--success-border);
       background: var(--success-bg);
     }
     .result-card.visible { display: block; }
+    .result-card.is-error {
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
     .result-card h3 {
       margin: 0 0 6px;
       font-size: 17px;
       color: var(--success);
     }
+    .result-card.is-error h3 { color: #b91c1c; }
     .result-card p {
       margin: 0;
       font-size: 14px;
@@ -258,7 +264,7 @@
       <div class="badge">Swedish IT &amp; Consulting CV Prep</div>
       <h1>Let's upgrade your CV for Sweden</h1>
       <p class="subtitle">
-        Tap the options that fit and add rough estimates where you remember — skip anything you're unsure about. Your draft saves locally on this device. When done, tap <strong>Finish &amp; Share</strong> to send the summary back via Telegram!
+        Tap the options that fit and add rough estimates where you remember — skip anything you're unsure about. Your draft saves locally on this device. When done, tap <strong>Submit Answers</strong> and it will be emailed automatically!
       </p>
       <div class="progress-wrap">
         <div class="progress-meta">
@@ -477,19 +483,19 @@
       <div class="submit-bar">
         <button type="button" id="finish-btn" class="btn btn-primary">
           <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
           </svg>
-          Finish &amp; Share Answers
+          <span id="finish-label">Submit Answers</span>
         </button>
       </div>
     </form>
 
     <section id="result-card" class="card result-card">
-      <h3>Ready to send!</h3>
-      <p>Tap <strong>Share Answers</strong> to open your phone's share sheet (pick Telegram), or tap <strong>Copy Answers</strong> and paste it into Telegram.</p>
+      <h3 id="result-title">Sent!</h3>
+      <p id="result-desc">Your answers have been emailed automatically. You can also copy or share a copy below if needed.</p>
 
       <div class="btn-row">
-        <button type="button" id="share-btn" class="btn btn-primary">Share Answers</button>
+        <button type="button" id="share-btn" class="btn btn-secondary">Share Copy</button>
         <button type="button" id="copy-btn" class="btn btn-secondary">Copy Answers</button>
       </div>
       <div id="share-status" class="share-status" role="status"></div>
@@ -502,6 +508,8 @@
 
   <script>
     const STORAGE_KEY = 'swedish_cv_intake_v2';
+    const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+    const WEB3FORMS_ACCESS_KEY = '1dfa974b-d9fd-46f7-a3b1-dfb9b65fd893';
     const FIELD_IDS = [
       'pool_size_note', 'requests_per_month', 'team_size', 'key_achievements',
       'sweden_details', 'other_tools', 'praktik_open', 'work_mode',
@@ -509,6 +517,7 @@
     ];
     const CHIP_GROUPS = ['pool_size', 'sweden_exp', 'tools', 'target_roles'];
 
+    let isSubmitting = false;
     let isSharing = false;
     let copyResetTimer = null;
 
@@ -679,15 +688,66 @@
 
     document.getElementById('cv-form').addEventListener('input', saveDraft);
 
-    document.getElementById('finish-btn').addEventListener('click', async () => {
-      const text = formatAnswers(collectData());
-      document.getElementById('summary-box').textContent = text;
+    async function submitToEmail(text) {
+      if (isSubmitting) return;
+      isSubmitting = true;
+
+      const btn = document.getElementById('finish-btn');
+      const label = document.getElementById('finish-label');
       const card = document.getElementById('result-card');
-      card.classList.add('visible');
-      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      if (navigator.share) {
-        await shareAnswers(text);
+      const title = document.getElementById('result-title');
+      const desc = document.getElementById('result-desc');
+
+      btn.disabled = true;
+      label.textContent = 'Sending...';
+      document.getElementById('summary-box').textContent = text;
+      card.classList.remove('is-error');
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+      try {
+        const res = await fetch(WEB3FORMS_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_ACCESS_KEY,
+            subject: 'Swedish CV Builder — Submitted Answers',
+            from_name: 'Swedish CV Builder',
+            botcheck: false,
+            message: text,
+          }),
+          signal: controller.signal,
+        });
+        let payload = null;
+        try { payload = await res.json(); } catch (_) {}
+
+        if (!res.ok || !payload || !payload.success) {
+          throw new Error('Submission rejected');
+        }
+
+        title.textContent = 'Thank you — answers sent!';
+        desc.textContent = 'Your answers were emailed automatically. You can edit and submit again anytime, or use the backup Copy/Share buttons below.';
+        label.textContent = 'Update & Submit Again';
+      } catch (_) {
+        card.classList.add('is-error');
+        title.textContent = 'Could not send automatically';
+        desc.textContent = 'Please check your connection and tap Submit again, or tap Copy Answers / Share Copy below to send it via Telegram.';
+        label.textContent = 'Try Submitting Again';
+      } finally {
+        clearTimeout(timeoutId);
+        btn.disabled = false;
+        isSubmitting = false;
+        card.classList.add('visible');
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
+    }
+
+    document.getElementById('finish-btn').addEventListener('click', async () => {
+      await submitToEmail(formatAnswers(collectData()));
     });
 
     document.getElementById('share-btn').addEventListener('click', async () => {
@@ -712,7 +772,8 @@
       try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
       document.getElementById('cv-form').reset();
       CHIP_GROUPS.forEach(g => setChips(g, DEFAULT_CHIPS[g]));
-      document.getElementById('result-card').classList.remove('visible');
+      document.getElementById('result-card').classList.remove('visible', 'is-error');
+      document.getElementById('finish-label').textContent = 'Submit Answers';
       document.getElementById('share-status').textContent = '';
       updateProgress(collectData());
     });
