@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none';" />
   <title>Swedish CV Builder — Quick Questions</title>
   <style>
     :root {
@@ -28,13 +31,15 @@
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
+    .container, #cv-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
     .container {
       max-width: 680px;
       margin: 0 auto;
       padding: 16px 14px 56px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
     }
     .card {
       background: var(--card);
@@ -44,9 +49,7 @@
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
     .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      display: inline-block;
       background: var(--primary-soft);
       color: var(--primary);
       font-size: 12px;
@@ -78,7 +81,7 @@
     .progress-track {
       height: 8px;
       border-radius: 999px;
-      background: #e2e8f0;
+      background: var(--border);
       overflow: hidden;
     }
     .progress-fill {
@@ -188,7 +191,6 @@
       background: var(--primary-soft);
       color: var(--primary);
       border: 1.5px solid #bfdbfe;
-      box-shadow: none;
     }
     .btn-row {
       display: grid;
@@ -215,8 +217,15 @@
       font-size: 14px;
       color: var(--text);
     }
+    .share-status {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--success);
+      min-height: 18px;
+    }
     pre.summary-box {
-      margin: 14px 0 0;
+      margin: 10px 0 0;
       padding: 13px;
       border-radius: 12px;
       border: 1px solid var(--border);
@@ -231,7 +240,7 @@
     }
     .reset-link {
       display: block;
-      margin: 8px auto 0;
+      margin: 4px auto 0;
       background: none;
       border: none;
       color: var(--muted);
@@ -246,10 +255,10 @@
   <div class="container">
 
     <header class="card">
-      <div class="badge">Gothenburg IT &amp; Consulting CV Prep</div>
+      <div class="badge">Swedish IT &amp; Consulting CV Prep</div>
       <h1>Let's upgrade your CV for Sweden</h1>
       <p class="subtitle">
-        Tap the options that fit and add rough estimates where you remember — skip anything you're unsure about. Your progress saves automatically on your phone. When done, tap <strong>Finish &amp; Share</strong> to send the summary straight back in Telegram!
+        Tap the options that fit and add rough estimates where you remember — skip anything you're unsure about. Your draft saves locally on this device. When done, tap <strong>Finish &amp; Share</strong> to send the summary back via Telegram!
       </p>
       <div class="progress-wrap">
         <div class="progress-meta">
@@ -262,10 +271,9 @@
       </div>
     </header>
 
-    <form id="cv-form" onsubmit="return false;">
+    <form id="cv-form">
 
-      <!-- Section 1 -->
-      <section class="card" style="margin-bottom: 16px;">
+      <section class="card">
         <div class="section-head">
           <div class="icon-box">
             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -274,7 +282,7 @@
           </div>
           <div>
             <h2>1. Scale &amp; Impact (Recent IT Roles)</h2>
-            <p>Rough numbers are totally fine — Swedish recruiters love scale.</p>
+            <p>Rough numbers are totally fine — Swedish recruiters love concrete scale.</p>
           </div>
         </div>
 
@@ -296,18 +304,17 @@
         </div>
 
         <div class="field">
-          <label class="field-label" for="team_size">Exact size of your team as Global Staffing Lead</label>
+          <label class="field-label" for="team_size">Exact size of your team in your latest lead role</label>
           <input type="text" id="team_size" placeholder="e.g., 6 people across 3 countries" />
         </div>
 
         <div class="field">
-          <label class="field-label" for="key_achievements">Any results you're proud of? (bench reduction, faster staffing, mergers, process improvements)</label>
-          <textarea id="key_achievements" placeholder="e.g., Helped reduce bench %, unified Jira staffing workflow after merger, improved time-to-staff..."></textarea>
+          <label class="field-label" for="key_achievements">Any results you're proud of? (bench reduction, faster staffing, process improvements)</label>
+          <textarea id="key_achievements" placeholder="e.g., Reduced bench %, unified Jira staffing workflow, improved time-to-staff..."></textarea>
         </div>
       </section>
 
-      <!-- Section 2 -->
-      <section class="card" style="margin-bottom: 16px;">
+      <section class="card">
         <div class="section-head">
           <div class="icon-box">
             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -315,8 +322,8 @@
             </svg>
           </div>
           <div>
-            <h2>2. Your Sweden Market Experience</h2>
-            <p>A big selling point in Gothenburg.</p>
+            <h2>2. Nordic / Sweden Market Experience</h2>
+            <p>A big selling point for local employers.</p>
           </div>
         </div>
 
@@ -332,13 +339,12 @@
         </div>
 
         <div class="field">
-          <label class="field-label" for="sweden_details">Any details? (industries like automotive/telecom/fintech, Swedish offices or contacts)</label>
-          <textarea id="sweden_details" placeholder="e.g., Worked with the Stockholm/Gothenburg office on telecom &amp; automotive staffing..."></textarea>
+          <label class="field-label" for="sweden_details">Any details? (industries like automotive/telecom/fintech, local offices or contacts)</label>
+          <textarea id="sweden_details" placeholder="e.g., Worked with the Swedish office on telecom &amp; automotive staffing..."></textarea>
         </div>
       </section>
 
-      <!-- Section 3 -->
-      <section class="card" style="margin-bottom: 16px;">
+      <section class="card">
         <div class="section-head">
           <div class="icon-box">
             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -372,8 +378,7 @@
         </div>
       </section>
 
-      <!-- Section 4 -->
-      <section class="card" style="margin-bottom: 16px;">
+      <section class="card">
         <div class="section-head">
           <div class="icon-box">
             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -381,8 +386,8 @@
             </svg>
           </div>
           <div>
-            <h2>4. Target Roles in Gothenburg</h2>
-            <p>Guides both your CV rewrite and the weekly job scout.</p>
+            <h2>4. Target Roles in Sweden</h2>
+            <p>Guides both the CV rewrite and the weekly job scout.</p>
           </div>
         </div>
 
@@ -400,7 +405,7 @@
         </div>
 
         <div class="field">
-          <label class="field-label" for="praktik_open">Open to Arbetspraktik (internship via Etableringsprogrammet)?</label>
+          <label class="field-label" for="praktik_open">Open to a Swedish workplace internship (Arbetspraktik)?</label>
           <select id="praktik_open">
             <option value="Yes, if it can lead to a real job">Yes — if it can lead to a real job</option>
             <option value="Maybe, depends on the company">Maybe — depends on the company</option>
@@ -411,15 +416,14 @@
         <div class="field">
           <label class="field-label" for="work_mode">Work mode preference</label>
           <select id="work_mode">
-            <option value="Hybrid / On-site in Gothenburg or Remote">Hybrid / On-site in Gothenburg or Remote</option>
+            <option value="Hybrid / On-site or Remote">Hybrid / On-site or Remote</option>
             <option value="Hybrid or Remote only">Hybrid or Remote only</option>
-            <option value="On-site in Gothenburg is fine">On-site in Gothenburg is totally fine</option>
+            <option value="On-site is fine">On-site is totally fine</option>
           </select>
         </div>
       </section>
 
-      <!-- Section 5 -->
-      <section class="card" style="margin-bottom: 16px;">
+      <section class="card">
         <div class="section-head">
           <div class="icon-box">
             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -442,12 +446,12 @@
         </div>
 
         <div class="field">
-          <label class="field-label" for="swedish_plan">Current Swedish status &amp; next step</label>
-          <input type="text" id="swedish_plan" value="Finishing SFI Course D, continuing to SAS Grund (aiming for B2)" />
+          <label class="field-label" for="swedish_plan">Current Swedish level &amp; next study step</label>
+          <input type="text" id="swedish_plan" placeholder="e.g., Finishing SFI D, continuing to SAS Grund (aiming for B2)" />
         </div>
 
         <div class="field">
-          <label class="field-label" for="old_jobs">Earlier pre-2020 non-IT roles</label>
+          <label class="field-label" for="old_jobs">Earlier non-IT roles</label>
           <select id="old_jobs">
             <option value="Keep as 2 short summary lines (Recommended)">Keep as 2 short summary lines (Recommended)</option>
             <option value="Remove completely for IT/corporate CV">Remove completely for IT/corporate CV</option>
@@ -466,7 +470,7 @@
 
         <div class="field">
           <label class="field-label" for="extra_notes">Anything else to include or clarify?</label>
-          <textarea id="extra_notes" placeholder="Optional — merger details, career gap note, preferences..."></textarea>
+          <textarea id="extra_notes" placeholder="Optional — additional achievements, preferences, or notes..."></textarea>
         </div>
       </section>
 
@@ -482,12 +486,13 @@
 
     <section id="result-card" class="card result-card">
       <h3>Ready to send!</h3>
-      <p>Tap <strong>Share to Telegram</strong> below (or <strong>Copy Answers</strong> and paste it into Telegram).</p>
+      <p>Tap <strong>Share Answers</strong> to open your phone's share sheet (pick Telegram), or tap <strong>Copy Answers</strong> and paste it into Telegram.</p>
 
       <div class="btn-row">
-        <button type="button" id="share-btn" class="btn btn-primary">Share to Telegram</button>
+        <button type="button" id="share-btn" class="btn btn-primary">Share Answers</button>
         <button type="button" id="copy-btn" class="btn btn-secondary">Copy Answers</button>
       </div>
+      <div id="share-status" class="share-status" role="status"></div>
 
       <pre id="summary-box" class="summary-box"></pre>
     </section>
@@ -496,7 +501,21 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'swedish_cv_intake_v1';
+    const STORAGE_KEY = 'swedish_cv_intake_v2';
+    const FIELD_IDS = [
+      'pool_size_note', 'requests_per_month', 'team_size', 'key_achievements',
+      'sweden_details', 'other_tools', 'praktik_open', 'work_mode',
+      'work_permit', 'swedish_plan', 'old_jobs', 'cv_languages', 'extra_notes',
+    ];
+    const CHIP_GROUPS = ['pool_size', 'sweden_exp', 'tools', 'target_roles'];
+
+    let isSharing = false;
+    let copyResetTimer = null;
+
+    // Snapshot default chip selections from HTML so Clear Form never drifts
+    const DEFAULT_CHIPS = Object.fromEntries(
+      CHIP_GROUPS.map(g => [g, getChips(g)])
+    );
 
     function getChips(group) {
       const el = document.querySelector(`[data-chip-group="${group}"]`);
@@ -513,25 +532,10 @@
     }
 
     function collectData() {
-      return {
-        pool_size: getChips('pool_size'),
-        pool_size_note: document.getElementById('pool_size_note').value.trim(),
-        requests_per_month: document.getElementById('requests_per_month').value.trim(),
-        team_size: document.getElementById('team_size').value.trim(),
-        key_achievements: document.getElementById('key_achievements').value.trim(),
-        sweden_exp: getChips('sweden_exp'),
-        sweden_details: document.getElementById('sweden_details').value.trim(),
-        tools: getChips('tools'),
-        other_tools: document.getElementById('other_tools').value.trim(),
-        target_roles: getChips('target_roles'),
-        praktik_open: document.getElementById('praktik_open').value,
-        work_mode: document.getElementById('work_mode').value,
-        work_permit: document.getElementById('work_permit').value,
-        swedish_plan: document.getElementById('swedish_plan').value.trim(),
-        old_jobs: document.getElementById('old_jobs').value,
-        cv_languages: document.getElementById('cv_languages').value,
-        extra_notes: document.getElementById('extra_notes').value.trim(),
-      };
+      const data = {};
+      CHIP_GROUPS.forEach(g => { data[g] = getChips(g); });
+      FIELD_IDS.forEach(id => { data[id] = document.getElementById(id).value.trim(); });
+      return data;
     }
 
     function formatAnswers(d) {
@@ -542,96 +546,122 @@
         '1. Scale & Impact',
         `- Engineering pool size: ${pool}`,
         `- Open staffing requests/month: ${d.requests_per_month || 'Not specified'}`,
-        `- Team size (Global Staffing Lead): ${d.team_size || 'Not specified'}`,
+        `- Latest lead team size: ${d.team_size || 'Not specified'}`,
         `- Key achievements: ${d.key_achievements || 'Not specified'}`,
         '',
-        '2. Sweden Market Experience',
+        '2. Nordic / Sweden Experience',
         `- Involvement: ${d.sweden_exp.length ? d.sweden_exp.join('; ') : 'Not specified'}`,
         `- Details: ${d.sweden_details || 'Not specified'}`,
         '',
         '3. Tools & Systems',
-        `- Tools: ${d.tools.length ? d.tools.join(', ') : 'Jira'}`,
+        `- Tools: ${d.tools.length ? d.tools.join(', ') : 'None selected'}`,
         `- Other tools/trainings: ${d.other_tools || 'None'}`,
         '',
-        '4. Target Roles (Gothenburg)',
-        `- Roles: ${d.target_roles.length ? d.target_roles.join(', ') : 'Not specified'}`,
+        '4. Target Roles',
+        `- Roles: ${d.target_roles.length ? d.target_roles.join(', ') : 'None selected'}`,
         `- Open to Arbetspraktik: ${d.praktik_open}`,
         `- Work mode: ${d.work_mode}`,
         '',
         '5. Practical Details & Format',
         `- Right to work wording: ${d.work_permit}`,
-        `- Swedish plan: ${d.swedish_plan || 'Finishing SFI Course D'}`,
-        `- Pre-2020 roles: ${d.old_jobs}`,
+        `- Swedish level/plan: ${d.swedish_plan || 'Not specified'}`,
+        `- Earlier non-IT roles: ${d.old_jobs}`,
         `- CV versions: ${d.cv_languages}`,
         `- Extra notes: ${d.extra_notes || 'None'}`,
       ].join('\n');
     }
 
-    function updateProgress() {
-      const d = collectData();
+    function updateProgress(d) {
       let c = 0;
       if (d.pool_size.length || d.pool_size_note || d.requests_per_month || d.team_size || d.key_achievements) c++;
       if (d.sweden_exp.length || d.sweden_details) c++;
-      if (d.tools.length > 1 || d.other_tools) c++;
+      if (d.tools.some(t => t !== 'Jira') || d.other_tools) c++;
       if (d.target_roles.length) c++;
-      if (d.swedish_plan) c++;
+      if (d.swedish_plan || d.extra_notes) c++;
       document.getElementById('progress-bar').style.width = `${Math.round((c / 5) * 100)}%`;
       document.getElementById('progress-label').textContent = `${c} / 5 sections`;
     }
 
     function saveDraft() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(collectData())); } catch (_) {}
-      updateProgress();
+      const d = collectData();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch (_) {}
+      updateProgress(d);
+      if (document.getElementById('result-card').classList.contains('visible')) {
+        document.getElementById('summary-box').textContent = formatAnswers(d);
+      }
     }
 
     function loadDraft() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) { updateProgress(); return; }
-        const d = JSON.parse(raw);
-        if (d.pool_size) setChips('pool_size', d.pool_size);
-        if (d.sweden_exp) setChips('sweden_exp', d.sweden_exp);
-        if (d.tools) setChips('tools', d.tools);
-        if (d.target_roles) setChips('target_roles', d.target_roles);
-        ['pool_size_note', 'requests_per_month', 'team_size', 'key_achievements',
-         'sweden_details', 'other_tools', 'praktik_open', 'work_mode',
-         'work_permit', 'swedish_plan', 'old_jobs', 'cv_languages', 'extra_notes'].forEach(id => {
-          if (typeof d[id] === 'string') document.getElementById(id).value = d[id];
-        });
+        if (raw) {
+          const d = JSON.parse(raw);
+          CHIP_GROUPS.forEach(g => { if (d[g]) setChips(g, d[g]); });
+          FIELD_IDS.forEach(id => {
+            if (typeof d[id] !== 'string') return;
+            const el = document.getElementById(id);
+            if (el.tagName === 'SELECT') {
+              const valid = Array.from(el.options).some(o => o.value === d[id]);
+              if (valid) el.value = d[id];
+            } else {
+              el.value = d[id];
+            }
+          });
+        }
       } catch (_) {}
-      updateProgress();
+      updateProgress(collectData());
     }
 
     async function copyToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {}
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;font-size:16px;opacity:0;pointer-events:none;';
+      document.body.appendChild(ta);
       try {
-        await navigator.clipboard.writeText(text);
-        return true;
-      } catch (_) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
+        ta.focus({ preventScroll: true });
         ta.select();
-        const ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        return ok;
+        ta.setSelectionRange(0, ta.value.length);
+        return document.execCommand('copy');
+      } catch (_) {
+        return false;
+      } finally {
+        ta.remove();
       }
     }
 
     async function shareAnswers(text) {
+      if (isSharing) return;
+      const status = document.getElementById('share-status');
+      status.textContent = '';
+
       if (navigator.share) {
+        isSharing = true;
         try {
           await navigator.share({ title: 'Swedish CV Answers', text });
+          status.textContent = 'Shared! You can close this page anytime.';
           return;
         } catch (err) {
-          if (err && err.name === 'AbortError') return;
+          if (err && (err.name === 'AbortError' || err.name === 'InvalidStateError')) return;
+        } finally {
+          isSharing = false;
         }
       }
-      // Desktop fallback: open Telegram share dialog with text
-      const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(' ')}&text=${encodeURIComponent(text)}`;
-      window.open(tgUrl, '_blank', 'noopener,noreferrer');
+
+      // Reliable fallback when native share is unavailable or blocked: copy to clipboard
+      const ok = await copyToClipboard(text);
+      status.textContent = ok
+        ? 'Copied to clipboard! Open Telegram and paste it into the chat.'
+        : 'Select the text below and paste it into Telegram.';
     }
+
+    document.getElementById('cv-form').addEventListener('submit', e => e.preventDefault());
 
     document.querySelectorAll('[data-chip-group]').forEach(group => {
       const mode = group.dataset.mode;
@@ -639,20 +669,15 @@
         btn.addEventListener('click', () => {
           const active = btn.dataset.selected === 'true';
           if (mode === 'single') {
-            group.querySelectorAll('.chip').forEach(b => b.dataset.selected = 'false');
-            btn.dataset.selected = active ? 'false' : 'true';
-          } else {
-            btn.dataset.selected = active ? 'false' : 'true';
+            group.querySelectorAll('.chip').forEach(b => { b.dataset.selected = 'false'; });
           }
+          btn.dataset.selected = active ? 'false' : 'true';
           saveDraft();
         });
       });
     });
 
-    document.querySelectorAll('#cv-form input, #cv-form textarea, #cv-form select').forEach(el => {
-      el.addEventListener('input', saveDraft);
-      el.addEventListener('change', saveDraft);
-    });
+    document.getElementById('cv-form').addEventListener('input', saveDraft);
 
     document.getElementById('finish-btn').addEventListener('click', async () => {
       const text = formatAnswers(collectData());
@@ -666,31 +691,30 @@
     });
 
     document.getElementById('share-btn').addEventListener('click', async () => {
-      const text = formatAnswers(collectData());
-      await shareAnswers(text);
+      await shareAnswers(formatAnswers(collectData()));
     });
 
     document.getElementById('copy-btn').addEventListener('click', async () => {
       const text = formatAnswers(collectData());
       const btn = document.getElementById('copy-btn');
+      const status = document.getElementById('share-status');
       const ok = await copyToClipboard(text);
-      btn.textContent = ok ? 'Copied!' : 'Copy failed — select text below';
-      setTimeout(() => { btn.textContent = 'Copy Answers'; }, 2200);
+      btn.textContent = ok ? 'Copied!' : 'Copy failed';
+      status.textContent = ok
+        ? 'Copied! Now open Telegram and paste it into the chat.'
+        : 'Select the text below manually and copy.';
+      clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(() => { btn.textContent = 'Copy Answers'; }, 2200);
     });
 
     document.getElementById('reset-btn').addEventListener('click', () => {
+      if (!window.confirm('Clear all your answers on this page?')) return;
       try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
       document.getElementById('cv-form').reset();
-      document.querySelectorAll('.chip').forEach(b => b.dataset.selected = 'false');
-      setChips('tools', ['Jira']);
-      setChips('target_roles', [
-        'Resource Manager / Resurskoordinator',
-        'Staffing / Bemanningskoordinator (non-recruiting)',
-        'Workforce / Capacity Planner',
-        'Delivery Operations / Delivery Coordinator',
-      ]);
+      CHIP_GROUPS.forEach(g => setChips(g, DEFAULT_CHIPS[g]));
       document.getElementById('result-card').classList.remove('visible');
-      updateProgress();
+      document.getElementById('share-status').textContent = '';
+      updateProgress(collectData());
     });
 
     loadDraft();
