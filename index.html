@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="referrer" content="no-referrer" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'none'; connect-src https://api.web3forms.com; form-action 'none'; base-uri 'none';" />
   <title>Swedish CV Builder — Quick Questions</title>
   <style>
@@ -713,26 +713,30 @@
       const timeoutId = setTimeout(() => controller.abort(), 15000);
 
       try {
+        const bodyObj = {
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: 'Swedish CV Builder — Submitted Answers',
+          from_name: 'Swedish CV Builder',
+          message: text.slice(0, 12000),
+        };
+        if (document.getElementById('botcheck').checked) {
+          bodyObj.botcheck = true;
+        }
         const res = await fetch(WEB3FORMS_ENDPOINT, {
           method: 'POST',
           credentials: 'omit',
-          referrerPolicy: 'no-referrer',
+          referrerPolicy: 'strict-origin-when-cross-origin',
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
           },
-          body: JSON.stringify({
-            access_key: WEB3FORMS_ACCESS_KEY,
-            subject: 'Swedish CV Builder — Submitted Answers',
-            from_name: 'Swedish CV Builder',
-            botcheck: document.getElementById('botcheck').checked,
-            message: text.slice(0, 12000),
-          }),
+          body: JSON.stringify(bodyObj),
           signal: controller.signal,
         });
-        if (!res.ok) throw new Error('HTTP error');
-        const payload = await res.json();
-        if (payload?.success !== true) throw new Error('Submission rejected');
+        const payload = await res.json().catch(() => null);
+        if (!res.ok || payload?.success !== true) {
+          throw new Error(res.ok ? 'rejected' : `HTTP ${res.status}`);
+        }
         if (seq !== submitSeq) return;
 
         title.textContent = 'Thank you — answers sent!';
@@ -740,11 +744,14 @@
         label.textContent = 'Update & Submit Again';
         card.classList.add('visible');
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } catch (_) {
+      } catch (err) {
         if (seq !== submitSeq) return;
+        const codeNote = err && typeof err.message === 'string' && err.message.startsWith('HTTP ')
+          ? ` (${err.message})`
+          : '';
         card.classList.add('visible', 'is-error');
-        title.textContent = 'Could not send automatically';
-        desc.textContent = 'Please check your connection and tap Submit again, or tap Copy Answers / Share Copy below to send it via Telegram.';
+        title.textContent = `Could not send automatically${codeNote}`;
+        desc.textContent = 'Tap Copy Answers or Share Copy below to send it straight via Telegram instead.';
         label.textContent = 'Try Submitting Again';
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } finally {
